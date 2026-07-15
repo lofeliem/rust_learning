@@ -27,13 +27,12 @@ fn exercise1() {
     }
 
     // 写法 B：手动调 next（等价的）
-    let mut iter = nums.iter();  // .iter() 返回一个迭代器
+    let mut iter = nums.iter(); // .iter() 返回一个迭代器
     assert_eq!(iter.next(), Some(&1));
     assert_eq!(iter.next(), Some(&2));
     assert_eq!(iter.next(), Some(&3));
-    assert_eq!(iter.next(), None);    // 没了
+    assert_eq!(iter.next(), None); // 没了
 }
-
 
 // ============================================================
 // 练习2：实现 Iterator 给自己写的类型
@@ -64,9 +63,11 @@ impl Counter {
 // 提示：type Item = u32;
 //       每次 next() 判断 current 是否超过 max
 
+// TODO: 为 Counter 实现 Iterator
+//
+
 impl Iterator for Counter {
     type Item = u32;
-
     fn next(&mut self) -> Option<Self::Item> {
         if self.current <= self.max {
             let result = Some(self.current);
@@ -79,18 +80,19 @@ impl Iterator for Counter {
 }
 
 fn exercise2() {
+    // TODO: 实现 Iterator 后，取消下面的注释来验证
+    //
     let mut counter = Counter::new(5);
-    // 手动调 next
     assert_eq!(counter.next(), Some(1));
     assert_eq!(counter.next(), Some(2));
-    // 也可以用 for 循环
+
     let counter = Counter::new(5);
     for n in counter {
         print!("{} ", n);
     }
     // 应该输出：1 2 3 4 5
+    println!("（等待你实现 Iterator）");
 }
-
 
 // ============================================================
 // 练习3：实现一个更复杂的迭代器
@@ -126,12 +128,68 @@ impl BookShelf {
     }
 }
 
-// 自己实现：BookShelf 的迭代器
-//
-// 提示：你需要一个"辅助结构"来记录遍历的位置
-// 因为 Iterator 是在 BookShelf 本身上实现的
-// 还是单独写一个 BookShelfIter？
+// ── 迭代器1：拿走所有权（for in shelf，只能一次）──
 
+struct BookShelfIter {
+    books: Vec<Book>,
+    index: usize,
+}
+
+impl Iterator for BookShelfIter {
+    type Item = Book;
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.index < self.books.len() {
+            let book = self.books.remove(self.index);
+            Some(book)
+        } else {
+            None
+        }
+    }
+}
+
+impl IntoIterator for BookShelf {
+    type Item = Book;
+    type IntoIter = BookShelfIter;
+    fn into_iter(self) -> BookShelfIter {
+        BookShelfIter {
+            books: self.books,
+            index: 0,
+        }
+    }
+}
+
+// ── 迭代器2：只借引用（for in &shelf，可以多次）──
+
+struct BookShelfIterRef<'a> {
+    books: &'a Vec<Book>,
+    index: usize,
+}
+
+impl<'a> Iterator for BookShelfIterRef<'a> {
+    type Item = &'a Book;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.index < self.books.len() {
+            let book = &self.books[self.index];
+            self.index += 1;
+            Some(book)
+        } else {
+            None
+        }
+    }
+}
+
+impl<'a> IntoIterator for &'a BookShelf {
+    type Item = &'a Book;
+    type IntoIter = BookShelfIterRef<'a>;
+
+    fn into_iter(self) -> BookShelfIterRef<'a> {
+        BookShelfIterRef {
+            books: &self.books,
+            index: 0,
+        }
+    }
+}
 // ============================================================
 // 思考题（不需要写代码）
 //
@@ -148,5 +206,18 @@ fn main() {
     exercise2();
 
     println!("\n===== 练习3：书架迭代器 =====");
-    // 这里调用你实现的 BookShelf 迭代器
+    let mut shelf = BookShelf::new();
+    shelf.add_book(Book { title: "三体".to_string() });
+    shelf.add_book(Book { title: "银河帝国".to_string() });
+
+    // 用 &shelf，借引用，不消耗
+    for book in &shelf {
+        println!("{}", book.title);
+    }
+    // 再来一次
+    for book in &shelf {
+        println!("{}", book.title);
+    }
+    // shelf 还在
+    println!("shelf 还在，有 {} 本书", shelf.books.len());
 }
