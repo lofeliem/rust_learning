@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaTech — 重塑数字未来</title>
+  <style>
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #f5f5f7;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-light: #f5f5f7;
+      --accent: #0071e3;
+      --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255,255,255,0.72);
+      --glass-border: rgba(255,255,255,0.18);
+      --transition-fast: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+      --transition-smooth: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', sans-serif;
+      background: #000;
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========== Cursor Glow ========== */
+    .cursor-glow {
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle, rgba(102,126,234,0.12) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s;
+      will-change: left, top;
+    }
+
+    /* ========== Navigation ========== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 2rem;
+      transition: var(--transition-smooth);
+    }
+
+    .nav.scrolled {
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 52px;
+    }
+
+    .nav-logo {
+      font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em;
+      color: #fff; text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .nav-logo svg { width: 28px; height: 28px; }
+
+    .nav-links {
+      display: flex; list-style: none; gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.8); text-decoration: none;
+      font-size: 0.8rem; font-weight: 500; letter-spacing: -0.01em;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    .nav-cta {
+      background: var(--accent); color: #fff;
+      border: none; padding: 8px 18px; border-radius: 980px;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none; letter-spacing: -0.01em;
+    }
+
+    .nav-cta:hover { background: #0077ed; transform: scale(1.03); }
+
+    /* Mobile menu */
+    .nav-toggle {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .nav-toggle span {
+      width: 20px; height: 1.5px; background: #fff;
+      border-radius: 1px; transition: var(--transition-fast);
+    }
+
+    /* ========== Hero ========== */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; position: relative; overflow: hidden;
+      background: #000;
+      padding: 6rem 2rem;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(102,126,234,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(118,75,162,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 20% 70%, rgba(0,113,227,0.1) 0%, transparent 60%);
+      animation: heroPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes heroPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .hero-particles {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+
+    .particle {
+      position: absolute; width: 2px; height: 2px;
+      background: rgba(255,255,255,0.3); border-radius: 50%;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+    .hero-badge {
+      display: inline-block; padding: 6px 16px;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 980px;
+      color: rgba(255,255,255,0.7); font-size: 0.8rem; font-weight: 500;
+      margin-bottom: 2rem; letter-spacing: 0.02em;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.04);
+      animation: fadeInUp 1s var(--transition-smooth) both;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.05;
+      color: #fff; margin-bottom: 1.2rem;
+      animation: fadeInUp 1s 0.15s var(--transition-smooth) both;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, #667eea, #e051a8, #764ba2);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite, fadeInUp 1s 0.15s var(--transition-smooth) both;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem); font-weight: 400;
+      color: rgba(255,255,255,0.64); max-width: 600px;
+      margin: 0 auto 2.5rem;
+      animation: fadeInUp 1s 0.3s var(--transition-smooth) both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeInUp 1s 0.45s var(--transition-smooth) both;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 980px;
+      font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 8px 30px rgba(0,113,227,0.35);
+    }
+
+    .btn-primary:hover { background: #0077ed; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,113,227,0.45); }
+
+    .btn-outline {
+      background: transparent; color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.45); transform: translateY(-2px); }
+
+    .hero-device {
+      margin-top: 4rem;
+      animation: fadeInUp 1s 0.6s var(--transition-smooth) both;
+    }
+
+    .hero-device img {
+      max-width: 100%; height: auto;
+      filter: drop-shadow(0 40px 80px rgba(102,126,234,0.3));
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== Sections Common ========== */
+    section { position: relative; z-index: 1; }
+
+    .section-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      font-size: 1.1rem; color: var(--text-secondary);
+      max-width: 600px; line-height: 1.6;
+    }
+
+    /* ========== Features ========== */
+    .features {
+      background: #fff;
+      padding: 8rem 2rem;
+    }
+
+    .features-inner {
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .features-header { text-align: center; margin-bottom: 5rem; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      transition: all var(--transition-smooth);
+      border: 1px solid rgba(0,0,0,0.06);
+      position: relative; overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 0% 0%, rgba(102,126,234,0.04) 0%, transparent 70%);
+      opacity: 0; transition: opacity var(--transition-smooth);
+    }
+
+    .feature-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(0,0,0,0.08); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem; font-size: 1.6rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .feature-card:nth-child(2) .feature-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .feature-card:nth-child(3) .feature-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .feature-card:nth-child(4) .feature-icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .feature-card:nth-child(5) .feature-icon { background: linear-gradient(135deg, #fa709a, #fee140); }
+    .feature-card:nth-child(6) .feature-icon { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
+    .feature-card h3 {
+      font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-card p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.55; }
+
+    /* ========== Showcase ========== */
+    .showcase {
+      background: #000; color: #fff;
+      padding: 8rem 2rem;
+    }
+
+    .showcase-inner { max-width: 1200px; margin: 0 auto; }
+
+    .showcase-header { text-align: center; margin-bottom: 5rem; }
+    .showcase-header .section-desc { color: rgba(255,255,255,0.6); margin: 0 auto; }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+
+    .showcase-item {
+      position: relative; border-radius: 24px; overflow: hidden;
+      background: #111; cursor: pointer;
+      transition: transform var(--transition-smooth);
+    }
+
+    .showcase-item:hover { transform: scale(1.02); }
+
+    .showcase-media {
+      width: 100%; height: 320px; object-fit: cover;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+    }
+
+    .showcase-item:nth-child(1) .showcase-media { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+    .showcase-item:nth-child(2) .showcase-media { background: linear-gradient(135deg, #0f0c29, #302b63); }
+    .showcase-item:nth-child(3) .showcase-media { background: linear-gradient(135deg, #1d1b3b, #3b2667); }
+
+    .showcase-info {
+      padding: 2rem;
+    }
+
+    .showcase-info h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+    .showcase-info p { color: rgba(255,255,255,0.55); font-size: 0.92rem; }
+
+    .showcase-tag {
+      display: inline-block; padding: 4px 10px;
+      background: rgba(255,255,255,0.1); border-radius: 6px;
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.6); margin-bottom: 0.8rem;
+    }
+
+    /* ========== Stats ========== */
+    .stats {
+      background: #f5f5f7;
+      padding: 6rem 2rem;
+    }
+
+    .stats-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 3rem; text-align: center;
+    }
+
+    .stat-value {
+      font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.9rem; color: var(--text-secondary); font-weight: 500;
+    }
+
+    /* ========== CTA ========== */
+    .cta {
+      background: #000; padding: 8rem 2rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+
+    .cta::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-content { position: relative; z-index: 2; max-width: 650px; margin: 0 auto; }
+
+    .cta-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 700;
+      letter-spacing: -0.03em; color: #fff; margin-bottom: 1rem;
+    }
+
+    .cta-desc {
+      font-size: 1.1rem; color: rgba(255,255,255,0.6);
+      margin-bottom: 2.5rem;
+    }
+
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ========== Footer ========== */
+    .footer {
+      background: #f5f5f7; padding: 3rem 2rem 2rem;
+      font-size: 0.8rem; color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 2rem; padding-bottom: 2.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-col h4 {
+      font-size: 0.8rem; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 0.8rem; letter-spacing: -0.01em;
+    }
+
+    .footer-col a {
+      display: block; color: var(--text-secondary); text-decoration: none;
+      margin-bottom: 0.5rem; transition: color var(--transition-fast); font-size: 0.78rem;
+    }
+
+    .footer-col a:hover { color: var(--text-primary); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+
+    /* ========== Scroll Reveal ========== */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.165, 0.84, 0.44, 1),
+                  transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+      .nav-links.open {
+        display: flex; flex-direction: column;
+        position: absolute; top: 52px; left: 0; right: 0;
+        background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+        padding: 2rem; gap: 1.5rem; align-items: center;
+      }
+      .features-grid { grid-template-columns: 1fr; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .hero { padding: 5rem 1.5rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor Glow -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="url(#logo-grad)"/>
+          <path d="M8 20V8l12 6-12 6z" fill="#fff" transform="translate(2,0) scale(0.7)"/>
+          <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient></defs>
+        </svg>
+        NovaTech
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">产品</a></li>
+        <li><a href="#showcase">解决方案</a></li>
+        <li><a href="#stats">关于我们</a></li>
+        <li><a href="#cta" class="nav-cta">立即体验</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🚀 NovaTech AI Platform 全新发布</div>
+      <h1 class="hero-title">
+        用<span class="gradient-text">智能</span><br>重塑数字体验
+      </h1>
+      <p class="hero-subtitle">
+        融合人工智能与极致设计，为企业打造下一代数字化解决方案。更快、更智能、更优雅。
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary">
+          立即开始
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#showcase" class="btn btn-outline">了解更多</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="features-inner">
+      <div class="features-header reveal">
+        <div class="section-label">核心能力</div>
+        <h2 class="section-title">强大而简单。</h2>
+        <p class="section-desc" style="margin:0 auto;">
+          每一项功能都经过精心打磨，只为给你带来极致体验。
+        </p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon">🧠</div>
+          <h3>AI 智能引擎</h3>
+          <p>自研大语言模型，毫秒级推理速度，让智能触手可及。支持多模态理解与生成。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">⚡</div>
+          <h3>极致性能</h3>
+          <p>边缘计算 + 云端协同，99.99% 可用性 SLA，全球 50+ 节点加速，延迟低于 10ms。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">🔐</div>
+          <h3>企业级安全</h3>
+          <p>端到端加密，SOC 2 Type II 认证，GDPR 合规。你的数据，由你做主。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">🎨</div>
+          <h3>无界设计</h3>
+          <p>像素级精致的界面设计，暗色/亮色双主题，100+ 组件开箱即用。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">🔄</div>
+          <h3>无缝集成</h3>
+          <p>300+ API 接口，支持 REST/GraphQL/gRPC。与你的现有工具链完美兼容。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">📊</div>
+          <h3>实时分析</h3>
+          <p>实时数据仪表盘，智能异常检测，让数据驱动每一个商业决策。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Showcase -->
+  <section class="showcase" id="showcase">
+    <div class="showcase-inner">
+      <div class="showcase-header reveal">
+        <div class="section-label">解决方案</div>
+        <h2 class="section-title" style="color:#fff;">为每个行业，定制未来。</h2>
+        <p class="section-desc">
+          无论你的业务规模多大，我们都有适合你的方案。
+        </p>
+      </div>
+      <div class="showcase-grid">
+        <div class="showcase-item reveal">
+          <div class="showcase-media" style="font-size:5rem;">🏦</div>
+          <div class="showcase-info">
+            <span class="showcase-tag">金融科技</span>
+            <h3>智能风控系统</h3>
+            <p>实时交易监控，AI 驱动反欺诈，合规自动化。</p>
+          </div>
+        </div>
+        <div class="showcase-item reveal">
+          <div class="showcase-media" style="font-size:5rem;">🏥</div>
+          <div class="showcase-info">
+            <span class="showcase-tag">医疗健康</span>
+            <h3>智慧诊疗平台</h3>
+            <p>AI 辅助诊断，病历智能分析，远程医疗解决方案。</p>
+          </div>
+        </div>
+        <div class="showcase-item reveal">
+          <div class="showcase-media" style="font-size:5rem;">🏭</div>
+          <div class="showcase-info">
+            <span class="showcase-tag">智能制造</span>
+            <h3>工业 4.0 大脑</h3>
+            <p>预测性维护，数字孪生，产线智能优化调度。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats" id="stats">
+    <div class="stats-inner">
+      <div class="reveal">
+        <div class="stat-value" data-count="500">0</div>
+        <div class="stat-label">企业客户</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-value" data-count="99.99">0</div>
+        <div class="stat-label">% 服务可用性</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-value" data-count="50">0</div>
+        <div class="stat-label">全球节点</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-value" data-count="10">0</div>
+        <div class="stat-label">ms 平均延迟</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <div class="cta-content reveal">
+      <div class="section-label">准备好开始了吗？</div>
+      <h2 class="cta-title">让创新从这里开始。</h2>
+      <p class="cta-desc">
+        加入 500+ 企业客户的行列，用 NovaTech 重塑你的数字未来。
+      </p>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-primary">
+          免费试用
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#" class="btn btn-outline">预约演示</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="#">AI 引擎</a><a href="#">分析平台</a><a href="#">安全方案</a><a href="#">定价</a>
+        </div>
+        <div class="footer-col">
+          <h4>解决方案</h4>
+          <a href="#">金融</a><a href="#">医疗</a><a href="#">制造</a><a href="#">零售</a>
+        </div>
+        <div class="footer-col">
+          <h4>开发者</h4>
+          <a href="#">文档</a><a href="#">API 参考</a><a href="#">SDK</a><a href="#">社区</a>
+        </div>
+        <div class="footer-col">
+          <h4>公司</h4>
+          <a href="#">关于</a><a href="#">博客</a><a href="#">招聘</a><a href="#">联系</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 NovaTech Inc. All rights reserved.</span>
+        <span>隐私政策 · 服务条款 · Cookie 设置</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ========== Cursor Glow ==========
+    const glow = document.getElementById('cursorGlow');
+    let mouseX = -1000, mouseY = -1000;
+    let currentX = -1000, currentY = -1000;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animateGlow() {
+      currentX += (mouseX - currentX) * 0.08;
+      currentY += (mouseY - currentY) * 0.08;
+      glow.style.left = currentX + 'px';
+      glow.style.top = currentY + 'px';
+      requestAnimationFrame(animateGlow);
+    }
+    animateGlow();
+
+    // ========== Nav Scroll Effect ==========
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ========== Mobile Menu ==========
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+
+    // ========== Particles ==========
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      p.style.animationDelay = Math.random() * 10 + 's';
+      p.style.width = (Math.random() * 3 + 1) + 'px';
+      p.style.height = p.style.width;
+      particlesContainer.appendChild(p);
+    }
+
+    // ========== Scroll Reveal ==========
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ========== Count Up Animation ==========
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseFloat(el.dataset.count);
+          const suffix = el.textContent.includes('%') ? '%' : el.textContent.includes('ms') ? 'ms' : '';
+          const prefix = suffix === 'ms' ? '' : '';
+          const isDecimal = target % 1 !== 0;
+          const duration = 2000;
+          const start = performance.now();
+
+          function update(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3); // ease-out
+            const current = target * eased;
+
+            if (isDecimal) {
+              el.textContent = current.toFixed(2);
+            } else if (target >= 100) {
+              el.textContent = Math.floor(current).toLocaleString() + '+';
+            } else {
+              el.textContent = prefix + Math.floor(current) + suffix;
+            }
+
+            if (progress < 1) requestAnimationFrame(update);
+          }
+
+          requestAnimationFrame(update);
+          countObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+
+    // ========== Feature Cards Parallax Hover ==========
+    document.querySelectorAll('.feature-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / centerY * -5;
+        const rotateY = (x - centerX) / centerX * 5;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    console.log('🚀 NovaTech — 重塑数字未来');
+  </script>
+</body>
+</html>
