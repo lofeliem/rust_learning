@@ -85,3 +85,11 @@ path = "src/bin/0721/iterator_practice2_answer.rs"
 [[bin]]
 name = "iterator_practice2"
 path = "src/bin/0721/iterator_practice2.rs"
+
+[[bin]]
+name = "hashmap_practice1"
+path = "src/bin/0722/hashmap_practice1.rs"
+
+[[bin]]
+name = "hashmap_practice1_answer"
+path = "src/bin/0722/hashmap_practice1_answer.rs"
