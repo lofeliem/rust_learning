@@ -65,3 +65,23 @@ path = "src/bin/0714/lifetime_ex.rs"
 [[bin]]
 name = "iterator_ex"
 path = "src/bin/0715/iterator_ex.rs"
+
+[[bin]]
+name = "scoreboard_ex"
+path = "src/bin/0715/scoreboard_ex.rs"
+
+[[bin]]
+name = "iterator_review"
+path = "src/bin/0721/iterator_review.rs"
+
+[[bin]]
+name = "iterator_ultimate"
+path = "src/bin/0721/iterator_ultimate.rs"
+
+[[bin]]
+name = "iterator_practice2_answer"
+path = "src/bin/0721/iterator_practice2_answer.rs"
+
+[[bin]]
+name = "iterator_practice2"
+path = "src/bin/0721/iterator_practice2.rs"
