@@ -30,6 +30,22 @@ use std::collections::HashMap;
 
 fn ex1_wordbook() {
     // TODO: 创建一个 HashMap，插入单词，查询并打印
+    let mut map: HashMap<&str, &str> = HashMap::new();
+    map.insert("apple1", "苹果1");
+    map.insert("apple2", "苹果2");
+    map.insert("apple3", "苹果3");
+    match map.get("apple1") {
+        Some(v) => println!("{}", v),
+        None => println!("无数据")
+    }
+    match map.get("apple3") {
+        Some(v) => println!("{}", v),
+        None => println!("无数据")
+    }
+    match map.get("apple2") {
+        Some(v) => println!("{}", v),
+        None => println!("无数据")
+    }
 }
 
 // ============================================
@@ -56,6 +72,15 @@ fn ex2_score_sum() {
     ];
 
     // TODO: 统计总分并打印
+    let mut map = HashMap::new();
+    for record in records {
+        let entry = map.entry(record.0).or_insert(0);
+        *entry += record.1;
+    }
+    let mut total = 0;
+    for (key, value) in &map {
+        println!("{}-{}", key, value);
+    }
 }
 
 // ============================================
@@ -83,6 +108,20 @@ fn ex3_vote() {
     ];
 
     // TODO: 统计票数、打印、找最高票
+    let mut map = HashMap::new();
+    for vote in votes {
+        let entry = map.entry(vote).or_insert(0);
+        *entry += 1;
+    }
+    let mut biggest = 0;
+    let mut cur = "";
+    for (key, value) in &map {
+        if *value > biggest {
+            biggest = *value;
+            cur = key;
+        }
+    }
+    println!("最多票是-{},{}", cur, biggest);
 }
 
 // ============================================
