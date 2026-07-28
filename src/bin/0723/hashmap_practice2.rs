@@ -17,7 +17,7 @@
 // ============================================
 
 use core::fmt;
-use std::{collections::HashMap, fmt::write};
+use std::{collections::{HashMap, btree_map::Values}, fmt::write};
 
 // ============================================
 // 练习1：通讯录
@@ -82,10 +82,24 @@ fn ex2_inventory() {
     let mut inventory: HashMap<&str, Product> = HashMap::new();
 
     // TODO: 上架 → insert
+    inventory.insert("apple", Product { quantity: 100, price: 500 });
+    inventory.insert("banana", Product { quantity: 50, price: 300 });
     // TODO: 补货 → get_mut + 改 quantity
+    if let Some(v) = inventory.get_mut("apple") {
+        v.quantity += 30;
+    }
     // TODO: 调价 → get_mut + 改 price
+    if let Some(v) = inventory.get_mut("apple") {
+        v.price = 550;
+    }
     // TODO: 补货 → get_mut + 改 quantity
+    if let Some(v) = inventory.get_mut("banana") {
+        v.quantity += 20;
+    }
     // TODO: 遍历打印
+    for (key, value) in inventory {
+        println!("{}-{}-{}", key, value.quantity, value.price);
+    }
 }
 
 // ============================================
@@ -111,8 +125,16 @@ fn ex3_group_words() {
     ];
 
     // TODO: 创建 groups: HashMap<char, Vec<&str>>
+    let mut hash: HashMap<char, Vec<&str>> = HashMap::new();
+    for word in words {
+        let char = word.chars().next().unwrap();
+        hash.entry(char).or_insert(Vec::new()).push(word);
+    }
     // TODO: 按首字母分组
     // TODO: 按字母排序后打印
+    for (key, value) in hash {
+        println!("{}--{:?}", key, value);
+    }
 }
 
 fn main() {
@@ -120,8 +142,8 @@ fn main() {
     ex1_contacts();
 
     println!("\n=== 练习2：库存管理 ===");
-    // ex2_inventory();
+    ex2_inventory();
 
-    // println!("\n=== 练习3：单词分组 ===");
-    // ex3_group_words();
+    println!("\n=== 练习3：单词分组 ===");
+    ex3_group_words();
 }
