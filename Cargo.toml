@@ -101,3 +101,11 @@ path = "src/bin/0723/hashmap_practice2.rs"
 [[bin]]
 name = "hashmap_practice2_answer"
 path = "src/bin/0723/hashmap_practice2_answer.rs"
+
+[[bin]]
+name = "hashmap_practice3"
+path = "src/bin/0728/hashmap_practice3.rs"
+
+[[bin]]
+name = "hashmap_practice3_answer"
+path = "src/bin/0728/hashmap_practice3_answer.rs"
