@@ -62,12 +62,24 @@ fn ex2_shopping_cart() {
     let mut cart: HashMap<&str, u32> = HashMap::new();
 
     // TODO: insert 商品
+    cart.insert("苹果", 5);
+    cart.insert("香蕉", 3);
+    cart.insert("牛奶", 2);
+    cart.insert("面包", 1);
+
 
     // TODO: 苹果加购 3 个（用 get_mut）
+    if let Some(item) = cart.get_mut("苹果") {
+        *item += 3;
+    }
 
     // TODO: 移除牛奶
+    cart.remove("牛奶");
 
     // TODO: 遍历打印
+    for (k, v) in cart {
+        println!("商品名：{}-数量{}", k, v);
+    }
 
 }
 
@@ -94,6 +106,7 @@ fn ex3_retain() {
 
     // TODO: 用 retain 删除库存为 0 的商品
     // 提示：inventory.retain(|_, &mut quantity| 条件);
+    inventory.retain(|_, &mut quantity| quantity > 0);
 
     println!("retain 后剩下的: {:?}", inventory);
 }
@@ -119,10 +132,21 @@ fn ex4_cleanup() {
     ];
 
     // TODO: 统计出现次数
+    let mut map: HashMap<&str, u32> = HashMap::new();
+    for word in words {
+        let count = map.entry(word).or_insert(0);
+        *count += 1;
+    }
 
     // TODO: 删除次数 <= 1 的
 
+    map.retain(|_, &mut count| count > 1);
+
     // TODO: 打印结果
+    for (k, v) in &map {
+        println!("word: {} - {}", k ,v);
+    }
+    println!("{:?}", &map);
 }
 
 fn main() {
