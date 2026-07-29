@@ -109,3 +109,7 @@ path = "src/bin/0728/hashmap_practice3.rs"
 [[bin]]
 name = "hashmap_practice3_answer"
 path = "src/bin/0728/hashmap_practice3_answer.rs"
+
+[[bin]]
+name = "error_practice1"
+path = "src/bin/0729/error_practice1.rs"
