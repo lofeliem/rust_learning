@@ -29,16 +29,18 @@ use std::rc::Rc;
 fn box_basics() {
     // TODO: 创建一个 Box<i32>，值为 100
     // 打印它（直接和手动解引用两种方式）
-    let number: Box<i32> = todo!("创建 Box<i32>");
+    // let number: Box<i32> = todo!("创建 Box<i32>");
+    let box1: Box<i32> = Box::new(100);
 
-    println!("直接打印: {}", number);
-    println!("手动解引用: {}", *number);
+    println!("直接打印: {}", box1);
+    println!("手动解引用: {}", *box1);
 
     // TODO: 创建一个 Box<String>，值为 "hello smart ptr"
     // 打印它的长度
-    let text: Box<String> = todo!("创建 Box<String>");
+    // let text: Box<String> = todo!("创建 Box<String>");
+    let text1: Box<String> = Box::new("hello".into());
 
-    println!("长度: {}", text.len());
+    println!("长度: {}", text1.len());
 }
 
 // ============================================
@@ -56,12 +58,16 @@ fn box_basics() {
 enum List {
     // TODO: 添加 Cons 变体（含 i32 和 Box<List>）
     // TODO: 添加 Nil 变体
+    Cons(i32, Box<List>),
+    Nil,
 }
-
+use List::Cons;
+use List::Nil;
 fn recursive_type() {
     // TODO: 创建一个链表 1 → 2 → 3 → Nil
     // 格式：Cons(1, Box::new(Cons(2, Box::new(Cons(3, Box::new(Nil))))))
-    let _list = todo!("创建链表");
+    // let _list = todo!("创建链表");
+    let _list = List::Cons(1, Box::new(Cons(2, Box::new(Cons(3, Box::new(Nil))))));
 
     println!("✅ 递归链表创建成功");
 }
@@ -104,20 +110,20 @@ fn drop_trait() {
 
 fn rc_basics() {
     // TODO: 创建一个 Rc<String>
-    let data: Rc<String> = todo!("创建 Rc<String>");
+    let data: Rc<String> = Rc::new("data".into());
 
     println!("初始引用计数: {}", Rc::strong_count(&data)); // 应该打印 1
 
     // TODO: 克隆两个引用
-    let _a = todo!("克隆 data");
+    let _a = Rc::clone(&data);
     println!("克隆一次后: {}", Rc::strong_count(&data)); // 应该打印 2
 
-    let _b = todo!("克隆 data");
+    let _b = Rc::clone(&data);
     println!("克隆两次后: {}", Rc::strong_count(&data)); // 应该打印 3
 
     // TODO: 在一个新的作用域中再克隆一次
     {
-        let _c = todo!("克隆 data");
+        let _c = Rc::clone(&data);
         println!("内部作用域: {}", Rc::strong_count(&data)); // 应该打印 4
     } // _c 离开作用域，引用计数减 1
 
@@ -140,13 +146,13 @@ fn rc_basics() {
 
 fn refcell_basics() {
     // TODO: 创建一个 RefCell<i32>，初始值为 42
-    let cell: RefCell<i32> = todo!("创建 RefCell<i32>");
+    let cell: RefCell<i32> = RefCell::new(42);
 
     // TODO: 用 borrow_mut() 修改值
-    *cell.borrow_mut() = todo!("设置新值");
+    *cell.borrow_mut() = 45;
 
     // TODO: 用 borrow() 读取值并打印
-    println!("RefCell 值: {}", todo!("读取 RefCell 的值"));
+    println!("RefCell 值: {}", cell.borrow());
 
     // ============================================
     // 运行时会 panic 的例子（取消注释试试看）
@@ -165,22 +171,25 @@ fn refcell_basics() {
 
 fn rc_refcell_combo() {
     // TODO: 创建一个 Rc<RefCell<Vec<i32>>>
-    let shared: Rc<RefCell<Vec<i32>>> = todo!("创建 Rc<RefCell<Vec<i32>>>");
+    let shared: Rc<RefCell<Vec<i32>>> = Rc::new(RefCell::new(Vec::new()));
 
     // TODO: 克隆两个引用给 user1 和 user2
-    let user1 = todo!("克隆 shared");
-    let user2 = todo!("克隆 shared");
+    let user1 = Rc::clone(&shared);
+    let user2 = Rc::clone(&shared);
 
     // TODO: user1 添加 1, 2, 3
-    todo!("user1 添加 1, 2, 3");
+    user1.borrow_mut().push(1);
+    user1.borrow_mut().push(2);
+    user1.borrow_mut().push(3);
 
     println!("user1 添加后: {:?}", shared.borrow());
 
     // TODO: user2 添加 4, 5
-    todo!("user2 添加 4, 5");
+    user2.borrow_mut().push(4);
+    user2.borrow_mut().push(5);
 
     // TODO: 打印最终结果（用 shared 或 user1 或 user2 都可以）
-    println!("最终数据: {:?}", todo!("打印数据"));
+    println!("最终数据: {:?}", &shared);
     println!("引用计数: {}", Rc::strong_count(&shared));
 }
 
@@ -197,32 +206,35 @@ fn rc_refcell_combo() {
 #[derive(Debug)]
 struct TaskManager {
     // TODO: 用 Rc<RefCell<...>> 存放任务列表
-    tasks: todo!("字段类型"),
+    tasks: Rc<RefCell<Vec<String>>>,
 }
 
 impl TaskManager {
     fn new() -> Self {
         // TODO: 创建空的 TaskManager
-        todo!("创建 TaskManager")
+        TaskManager { tasks: Rc::new(RefCell::new(Vec::new())) }
     }
 
     // 添加任务
     fn add(&self, task: &str) {
         // TODO: 把 task 添加到 tasks 中
-        todo!("添加任务")
+        self.tasks.borrow_mut().push(task.into());
     }
 
     // 完成任务（移除）
     fn complete(&self, index: usize) {
         // TODO: 如果 index 在范围内，移除该任务
         // 提示：borrow_mut() 然后 .remove(index)
-        todo!("完成任务")
+        let mut tasks = self.tasks.borrow_mut();
+        if index < tasks.len() {
+            tasks.remove(index);
+        }
     }
 
     // 显示所有任务
     fn show(&self) {
         // TODO: 打印所有任务
-        todo!("显示所有任务")
+        println!("{:?}", self.tasks.borrow());
     }
 }
 
@@ -238,7 +250,12 @@ fn task_manager_exercise() {
     manager.show();
 
     // TODO: 添加两个你的任务
-    todo!("添加两个任务并显示");
+    manager.add("self id");
+    manager.add("task2");
+    manager.show();
+    manager.complete(2);
+    manager.show();
+
 }
 
 // ============================================
@@ -253,7 +270,7 @@ fn main() {
     recursive_type();
 
     println!("\n=== 练习3：Drop trait ===");
-    drop_trait();
+    // drop_trait();
 
     println!("\n=== 练习4：Rc 引用计数 ===");
     rc_basics();
