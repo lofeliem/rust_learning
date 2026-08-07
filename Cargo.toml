@@ -129,3 +129,27 @@ path = "src/bin/0730/smart_ptr_practice1.rs"
 [[bin]]
 name = "smart_ptr_practice1_answer"
 path = "src/bin/0730/smart_ptr_practice1_answer.rs"
+
+[[bin]]
+name = "thread_practice1"
+path = "src/bin/0807/thread_practice1.rs"
+
+[[bin]]
+name = "thread_practice2"
+path = "src/bin/0807/thread_practice2.rs"
+
+[[bin]]
+name = "thread_practice3"
+path = "src/bin/0807/thread_practice3.rs"
+
+[[bin]]
+name = "thread_practice3_answer"
+path = "src/bin/0807/thread_practice3_answer.rs"
+
+[[bin]]
+name = "thread_practice4"
+path = "src/bin/0807/thread_practice4.rs"
+
+[[bin]]
+name = "message_practice1"
+path = "src/bin/0807/message_practice1.rs"
