@@ -153,3 +153,15 @@ path = "src/bin/0807/thread_practice4.rs"
 [[bin]]
 name = "message_practice1"
 path = "src/bin/0807/message_practice1.rs"
+
+[[bin]]
+name = "mutex_arc_demo"
+path = "src/bin/0810/mutex_arc_demo.rs"
+
+[[bin]]
+name = "shared_state_practice1"
+path = "src/bin/0810/shared_state_practice1.rs"
+
+[[bin]]
+name = "mutex_cooperation_demo"
+path = "src/bin/0810/mutex_cooperation_demo.rs"

@@ -10,6 +10,8 @@
 // 注意：这个文件【没有】答案文件，做完贴给教练核对
 // ============================================
 
+use core::num;
+use std::slice::Chunks;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -54,20 +56,20 @@ fn main() {
     //   a. 主线程的 for 循环凭什么会【结束】？通道什么时候关闭？
     //   b. 把 sleep 去掉，输出会变成什么样？为什么？
     // TODO 练习2：在这里实现
-    let (tx1, rx1) = mpsc::channel();
-    let tx = tx1.clone();
-    thread::spawn(move || {
-        let vec: Vec<String> = vec!["hi".into(), "from".into(), "the".into(), "thread".into()];
-        for string in vec {
-            let s = string.clone();
-            tx.send(s).unwrap();
-            thread::sleep(Duration::from_secs(1));
-        }
-    });
+    // let (tx, rx) = mpsc::channel();
+    // let tx1 = tx.clone();
+    // thread::spawn(move || {
+    //     let vec: Vec<String> = vec!["hi".into(), "from".into(), "the".into(), "thread".into()];
+    //     for string in vec {
+    //         let s = string.clone();
+    //         tx1.send(s).unwrap();
+    //         thread::sleep(Duration::from_secs(1));
+    //     }
+    // });
 
-    for received in rx1 {
-        println!("-{}", received);
-    }
+    // for received in rx {
+    //     println!("-{}", received);
+    // }
 
     // ============================================
     // 练习3：所有权转移实验（官网示例 16-9）
@@ -93,6 +95,26 @@ fn main() {
     //   a. mpsc 是哪个词的缩写？为什么叫这个名字？
     //   b. 通道什么时候才关闭？只有一个发送端被丢下行不行？
     // TODO 练习4：在这里实现
+    let (tx, rx) = mpsc::channel();
+    let tx1 = tx.clone();
+    thread::spawn(move || {
+        for i in 0..4 {
+            let str = format!("times1-{}", i);
+            println!("loop for {} {:?}", i, str);
+            tx1.send(str).unwrap();
+        }
+    });
+    thread::spawn(move || {
+        for i in 0..4 {
+            let str = format!("times2-{}", i);
+            println!("loop2 for {} {:?}", i, str);
+            tx.send(str).unwrap();
+        }
+    });
+
+    for received in rx {
+        println!("received--{:?}", received);
+    }
 
     // ============================================
     // 练习5：综合 —— 并行求和，channel 版
@@ -115,4 +137,23 @@ fn main() {
     //   a. thread_practice4 练习1 的 join 版和这里的 channel 版，代码差在哪？
     //   b. 如果 4 段【不是同时算完】，join 版和 channel 版各要等谁？
     // TODO 练习5：在这里实现
+    let (tx, rx) = mpsc::channel();
+    let numbers: Vec<i32> = (1..=100).collect();
+    let chunks = numbers.chunks(25);
+    for chunk in chunks {
+        let cur_chunk = chunk.to_vec();
+        let tx = tx.clone();
+        thread::spawn(move || {
+            let mut sum = 0;
+            for i in cur_chunk { sum += i; }
+            tx.send(sum).unwrap();
+        });
+    }
+    drop(tx);
+    let mut total1 = 0;
+    for received in rx {
+        total1 += received;
+        println!("aaa---{}", received)
+    };
+    println!("toto {}", total1);
 }
